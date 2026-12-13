@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% from '_m.html' import badge, post %}
+{% block title %}Deliveries{% endblock %}{% block heading %}Deliveries{% endblock %}{% block sub %}Pickup to drop-off pipeline{% endblock %}
+{% block content %}
+{% if awaiting %}<div class="card" style="margin-bottom:16px"><h2>Confirmed, awaiting a driver</h2><div class="tablewrap"><table>
+{% for a in awaiting %}<tr><td>{{ a.quantity|round(1) }} × {{ a.item }}</td><td>{{ a.donor }} → {{ a.recipient }}</td><td class="right">
+<form class="inline" method="post" action="{{ url_for('reservation', rid=a.reservation_id, action='assign') }}"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<select name="volunteer_id" style="width:auto;display:inline-block"><option value="">Auto-pick best vehicle</option>{% for v in vols %}<option value="{{ v.volunteer_id }}">{{ v.name }} ({{ v.vehicle }})</option>{% endfor %}</select>
+<button class="btn sm primary">Assign</button></form></td></tr>{% endfor %}</table></div></div>{% endif %}
+<div class="kanban">
+{% for s, title in [('ASSIGNED','Assigned'),('PICKED_UP','In transit'),('DELIVERED','Delivered'),('FAILED','Failed')] %}
+<div class="col"><h3>{{ title }} <span>{{ board[s]|length }}</span></h3>
+{% for d in board[s] %}<div class="dcard"><div class="t">{{ d.quantity|round(1) }} × {{ d.item }}</div>
+<div class="s">{{ d.donor }} → {{ d.recipient }} · {{ d.km }} km<br>Driver: {{ d.volunteer }} ({{ d.vehicle }})</div>
+<div class="row">{% for nxt in NEXT.get(s, ()) if me.role in ['admin','volunteer'] %}
+{{ post(url_for('delivery_status', did=d.delivery_id, status=nxt), {'PICKED_UP':'Picked up','DELIVERED':'Delivered','FAILED':'Failed'}[nxt], 'primary' if nxt!='FAILED' else 'danger', 'Mark delivery as failed? Stock will be released.' if nxt=='FAILED' else '') }}{% endfor %}
+{% if d.delivered_at %}<span class="muted">{{ d.delivered_at.strftime('%d %b %H:%M') }}</span>{% endif %}</div></div>
+{% else %}<div class="muted" style="text-align:center;padding:14px">Empty</div>{% endfor %}</div>{% endfor %}
+</div>
+{% endblock %}

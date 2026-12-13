@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% from '_m.html' import badge, ic %}
+{% block title %}Dashboard{% endblock %}{% block heading %}Dashboard{% endblock %}
+{% block sub %}Live overview of rescue activity{% endblock %}
+{% block content %}
+<div class="hero">
+  <div><div class="v">{{ impact.delivered_kg|int }} kg</div><div class="l">Food rescued</div></div>
+  <div><div class="v">{{ "{:,}".format(impact.meals_est|int) }}</div><div class="l">Meals provided (est.)</div></div>
+  <div><div class="v">{{ impact.co2_avoided_kg }} kg</div><div class="l">CO₂e avoided (est.)</div></div>
+  <div><div class="v">{{ impact.rescue_rate_pct }}%</div><div class="l">Rescue rate</div></div>
+</div>
+<div class="grid g4">
+  <div class="card kpi">{% set _=0 %}<div class="ic">{{ ic('box') }}</div><div><div class="v">{{ kpi.stock_kg|int }} kg</div><div class="l">Fresh stock available</div></div></div>
+  <div class="card kpi blue"><div class="ic">{{ ic('list') }}</div><div><div class="v">{{ kpi.open_requests }}</div><div class="l">Open requests</div></div></div>
+  <div class="card kpi red"><div class="ic">{{ ic('clock') }}</div><div><div class="v">{{ kpi.red_alerts }}</div><div class="l">Expiring in &lt; 6 h</div></div></div>
+  <div class="card kpi amber"><div class="ic">{{ ic('truck') }}</div><div><div class="v">{{ kpi.in_transit }}</div><div class="l">In transit · {{ kpi.free_volunteers }} volunteers free</div></div></div>
+</div>
+<div class="grid g21 mt">
+  <div class="card"><h2>Delivered vs wasted (kg per month)</h2>
+    <div class="legend"><span><b style="background:#1f8a5b"></b>Delivered</span><span><b style="background:#e0775a"></b>Wasted</span></div><div id="monthly"></div></div>
+  <div class="card"><h2>Waste by category</h2><div id="catwaste"></div></div>
+</div>
+<div class="grid g2 mt">
+  <div class="card"><h2>Expiring soon</h2>
+    {% if expiring %}<div class="tablewrap"><table><tr><th>Item</th><th>Donor</th><th>Qty</th><th>Time left</th></tr>
+    {% for e in expiring %}<tr><td>{{ e.item }}</td><td>{{ e.donor }}</td><td>{{ e.quantity_available|round(1) }} {{ e.unit }}</td><td>{{ badge(e.alert) }} {{ e.hours_left }} h</td></tr>{% endfor %}</table></div>
+    {% else %}<div class="empty">Nothing is about to expire.</div>{% endif %}</div>
+  <div class="card"><h2>Partner map</h2>
+    <div class="legend"><span><b style="background:#1f8a5b;border-radius:50%"></b>Donors</span><span><b style="background:#e09b1a"></b>Recipients</span></div><div id="map"></div></div>
+</div>
+{% if feed %}<div class="card mt"><h2>Recent system activity</h2><div class="feed">
+  {% for f in feed %}<div class="it"><span class="dot"></span><div>{{ f.action }}<div class="muted">{{ f.entity }} #{{ f.entity_id }} · {{ f.logged_at }}</div></div></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+groupedBars('#monthly', {{ monthly|tojson }});
+hbars('#catwaste', {{ catwaste|tojson }}, 'category', 'waste_pct', '%');
+geoMap('#map', {{ donors|tojson }}, {{ recips|tojson }});
+</script>{% endblock %}

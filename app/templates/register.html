@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Register · FoodLoop</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="auth"><div class="art"><div class="logo" style="padding:0">FoodLoop</div><h1>Join the loop.</h1>
+<p>Donate surplus food, request supplies for the people you serve, or volunteer to deliver.</p></div>
+<div class="formside"><form class="box wide" method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<h1 style="margin-bottom:16px">Create account</h1>
+<div class="fgrid" style="margin-bottom:12px">
+<div><label>I am a</label><select name="role" id="role">{% for r in ['donor','recipient','volunteer'] %}<option value="{{ r }}" {{ 'selected' if form.get('role')==r }}>{{ r|capitalize }}</option>{% endfor %}</select></div>
+<div><label>Organisation / full name</label><input name="name" required value="{{ form.get('name','') }}"></div>
+<div><label>Username</label><input name="username" required minlength="3" value="{{ form.get('username','') }}"></div>
+<div><label>Password (8+ chars)</label><input name="password" type="password" required minlength="8"></div>
+<div><label>Phone</label><input name="phone" required value="{{ form.get('phone','') }}"></div>
+<div><label>City</label><input name="city" value="{{ form.get('city','Bengaluru') }}"></div>
+<div class="g-ptype"><label>Type</label><select name="ptype" id="ptype"></select></div>
+<div class="g-vehicle"><label>Vehicle</label><select name="vehicle"><option>bike</option><option>car</option><option>van</option></select></div>
+<div class="g-geo" style="grid-column:1/-1"><label>Address</label><input name="address" value="{{ form.get('address','') }}"></div>
+<div class="g-geo"><label>Latitude</label><input name="latitude" type="number" step="any" min="-90" max="90" placeholder="12.9716" value="{{ form.get('latitude','') }}"></div>
+<div class="g-geo"><label>Longitude</label><input name="longitude" type="number" step="any" min="-180" max="180" placeholder="77.5946" value="{{ form.get('longitude','') }}"></div>
+<div class="g-cap"><label>Storage capacity (kg)</label><input name="capacity_kg" type="number" step="any" min="1" value="{{ form.get('capacity_kg','100') }}"></div>
+</div>
+<button class="btn primary block">Create account</button>
+<p class="muted" style="margin-top:16px;text-align:center">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p></form></div></div>
+<div class="toast-wrap">{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ m }}</div>{% endfor %}</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script>
+const types={donor:['restaurant','supermarket','hotel','other'],recipient:['NGO','shelter','food_bank']};
+function sync(){const r=$('#role').value;
+ $$('.g-geo').forEach(e=>e.hidden=r==='volunteer');$$('.g-vehicle').forEach(e=>e.hidden=r!=='volunteer');
+ $$('.g-cap').forEach(e=>e.hidden=r!=='recipient');$$('.g-ptype').forEach(e=>e.hidden=r==='volunteer');
+ $$('.g-geo input').forEach(i=>i.required=r!=='volunteer');
+ $('#ptype').innerHTML=(types[r]||[]).map(t=>`<option>${t}</option>`).join('');}
+$('#role').addEventListener('change',sync);sync();
+</script></body></html>

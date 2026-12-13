@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% from '_m.html' import badge %}
+{% block title %}Activity{% endblock %}{% block heading %}Activity{% endblock %}{% block sub %}Notifications and audit trail{% endblock %}
+{% block actions %}<form method="post" action="{{ url_for('read_all') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn">Mark all read</button></form>{% endblock %}
+{% block content %}
+<div class="grid {{ 'g2' if audit }}">
+<div class="card"><h2>Notifications</h2><div class="feed">
+{% for n in notes %}<div class="it {{ 'unread' if not n.is_read }}"><span class="dot {{ n.kind }}"></span><div>{{ n.message }}<div class="muted">{{ n.created_at.strftime('%d %b %H:%M') }}</div></div></div>
+{% else %}<div class="empty">You are all caught up.</div>{% endfor %}</div></div>
+{% if audit %}<div class="card"><h2>Audit log</h2><div class="feed">
+{% for a in audit %}<div class="it"><span class="dot"></span><div>{{ a.action }}<div class="muted">{{ a.entity }} #{{ a.entity_id }} · {{ a.logged_at.strftime('%d %b %H:%M') }}</div></div></div>{% endfor %}</div></div>{% endif %}
+</div>
+{% endblock %}

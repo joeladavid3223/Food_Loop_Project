@@ -1,0 +1,254 @@
+[
+ {
+  "id": "T1",
+  "case": "CHECK constraint: negative quantity",
+  "expected": "rejected by CHECK",
+  "actual": "Check constraint 'food_item_chk_1' is violated.",
+  "result": "PASS"
+ },
+ {
+  "id": "T2",
+  "case": "Trigger: listing already-expired food",
+  "expected": "'already expired' error",
+  "actual": "Cannot list food that is already expired",
+  "result": "PASS"
+ },
+ {
+  "id": "T3",
+  "case": "Trigger: reserve more than available stock",
+  "expected": "'exceeds available stock' error",
+  "actual": "Cannot reserve: quantity exceeds available stock",
+  "result": "PASS"
+ },
+ {
+  "id": "T4",
+  "case": "Trigger: item category differs from request category",
+  "expected": "'category does not match' error",
+  "actual": "Cannot reserve: item category does not match request",
+  "result": "PASS"
+ },
+ {
+  "id": "T5",
+  "case": "Trigger: reserve an expired item",
+  "expected": "'item has expired' error",
+  "actual": "Cannot reserve: item has expired",
+  "result": "PASS"
+ },
+ {
+  "id": "T6",
+  "case": "Trigger: request above recipient storage capacity",
+  "expected": "'exceeds the recipient storage capacity'",
+  "actual": "Requested quantity exceeds the recipient storage capacity",
+  "result": "PASS"
+ },
+ {
+  "id": "T7",
+  "case": "Trigger: needed-by time in the past",
+  "expected": "'must be in the future'",
+  "actual": "Needed-by time must be in the future",
+  "result": "PASS"
+ },
+ {
+  "id": "T8",
+  "case": "preview_matches is a dry run",
+  "expected": "ranked rows, no reservation created",
+  "actual": "3 rows, reservations 7->7",
+  "result": "PASS"
+ },
+ {
+  "id": "T9",
+  "case": "Ranking: nearest, soon-expiring stock scores highest",
+  "expected": "descending scores; top = Spice Garden (1.1 km)",
+  "actual": "top=Dal Rice / Spice Garden 1.1 km score 0.886",
+  "result": "PASS"
+ },
+ {
+  "id": "T10",
+  "case": "match_request reserves 50 kg for CRITICAL request #1",
+  "expected": "reserved 50, request MATCHED",
+  "actual": "reserved 50.0, request MATCHED",
+  "result": "PASS"
+ },
+ {
+  "id": "T11",
+  "case": "Stock decremented by the AFTER INSERT trigger",
+  "expected": "committed stock = 50",
+  "actual": "50.00",
+  "result": "PASS"
+ },
+ {
+  "id": "T12",
+  "case": "Matching a request that is no longer OPEN",
+  "expected": "'not open' error",
+  "actual": "Request is not open for matching",
+  "result": "PASS"
+ },
+ {
+  "id": "T13",
+  "case": "First reservation of (item, request)",
+  "expected": "accepted",
+  "actual": "None",
+  "result": "PASS"
+ },
+ {
+  "id": "T14",
+  "case": "Second live reservation of same (item, request)",
+  "expected": "rejected: Duplicate entry on live_key",
+  "actual": "Duplicate entry '9-6' for key 'reservation.uq_live_reservation'",
+  "result": "PASS"
+ },
+ {
+  "id": "T15",
+  "case": "Confirm + auto-assign volunteers",
+  "expected": "deliveries ASSIGNED, volunteers busy",
+  "actual": "3 deliveries, vehicles ['bike', 'car', 'van'], busy=[True, True, True]",
+  "result": "PASS"
+ },
+ {
+  "id": "T16",
+  "case": "Trigger: volunteer cannot be freed during a delivery",
+  "expected": "'delivery in progress' error",
+  "actual": "Volunteer has a delivery in progress",
+  "result": "PASS"
+ },
+ {
+  "id": "T17",
+  "case": "Deliveries completed",
+  "expected": "request FULFILLED, volunteers freed",
+  "actual": "request FULFILLED, free volunteers 3",
+  "result": "PASS"
+ },
+ {
+  "id": "T18",
+  "case": "Closed delivery cannot change status",
+  "expected": "'closed' error",
+  "actual": "Delivery is closed and cannot change status",
+  "result": "PASS"
+ },
+ {
+  "id": "T19",
+  "case": "Failed delivery releases stock",
+  "expected": "reservation RELEASED, stock restored, request OPEN",
+  "actual": "reservation RELEASED, stock 20.00->60.00, request OPEN",
+  "result": "PASS"
+ },
+ {
+  "id": "T20",
+  "case": "cancel_request releases held stock",
+  "expected": "request CANCELLED, 0 active reservations",
+  "actual": "CANCELLED, active=0",
+  "result": "PASS"
+ },
+ {
+  "id": "T21",
+  "case": "cancel_request refused while confirmed delivery pending",
+  "expected": "'in progress' error",
+  "actual": "Request has confirmed deliveries in progress",
+  "result": "PASS"
+ },
+ {
+  "id": "T22",
+  "case": "Race: two sessions match the same 100-litre item at once",
+  "expected": "total reserved <= 100, no negative stock, no errors",
+  "actual": "reserved 100.00 of 100.00, available 0.00, split {5: 60.0, 13: 40.0}, errors {'A': None, 'B': None}",
+  "result": "PASS"
+ },
+ {
+  "id": "T23",
+  "case": "expire_items writes off stock and notifies donor",
+  "expected": "item EXPIRED, waste row added, donor notified",
+  "actual": "item EXPIRED, waste rows 7->8, donor notifications 4",
+  "result": "PASS"
+ },
+ {
+  "id": "T24",
+  "case": "raise_expiry_alerts de-duplicates",
+  "expected": "exactly 1 alert after 2 runs",
+  "actual": "1 alert",
+  "result": "PASS"
+ },
+ {
+  "id": "T25",
+  "case": "impact_summary view",
+  "expected": "delivered kg > 0, rescue rate 0-100",
+  "actual": "435.00 kg, rate 63.5%",
+  "result": "PASS"
+ },
+ {
+  "id": "T26",
+  "case": "Anonymous user redirected to login",
+  "expected": "302 -> /login",
+  "actual": "302 /login?next=/",
+  "result": "PASS"
+ },
+ {
+  "id": "T27",
+  "case": "POST without valid CSRF token",
+  "expected": "400",
+  "actual": "400",
+  "result": "PASS"
+ },
+ {
+  "id": "T28",
+  "case": "Wrong password",
+  "expected": "stays on login, error shown",
+  "actual": "200, error shown=True",
+  "result": "PASS"
+ },
+ {
+  "id": "T29",
+  "case": "Passwords are stored hashed",
+  "expected": "no plain text in password_hash",
+  "actual": "scrypt:32768:8:1$9Nu...",
+  "result": "PASS"
+ },
+ {
+  "id": "T30",
+  "case": "Admin sign-in and dashboard",
+  "expected": "200",
+  "actual": "200",
+  "result": "PASS"
+ },
+ {
+  "id": "T31",
+  "case": "Donor blocked from requests and partners pages",
+  "expected": "302 and 302",
+  "actual": "302 and 302",
+  "result": "PASS"
+ },
+ {
+  "id": "T32",
+  "case": "Recipient blocked from inventory",
+  "expected": "302",
+  "actual": "302",
+  "result": "PASS"
+ },
+ {
+  "id": "T33",
+  "case": "Volunteer cannot update another volunteer's delivery",
+  "expected": "403",
+  "actual": "403",
+  "result": "PASS"
+ },
+ {
+  "id": "T34",
+  "case": "Donor sees only own listings",
+  "expected": "no other donor's items",
+  "actual": "Spice Garden listed=False",
+  "result": "PASS"
+ },
+ {
+  "id": "T35",
+  "case": "Self-registration creates donor profile and login together",
+  "expected": "role donor with donor_id",
+  "actual": "{'role': 'donor', 'donor_id': 7}",
+  "result": "PASS"
+ },
+ {
+  "id": "T36",
+  "case": "Duplicate username rolls back the whole registration",
+  "expected": "no orphan donor row",
+  "actual": "orphan donors=0",
+  "result": "PASS"
+ }
+]

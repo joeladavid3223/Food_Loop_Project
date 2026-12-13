@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from '_m.html' import badge %}
+{% block title %}Inventory{% endblock %}{% block heading %}Inventory{% endblock %}{% block sub %}Surplus food listings{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px"><h2>List surplus food</h2>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}"><div class="fgrid">
+{% if me.role=='admin' %}<div><label>Donor</label><select name="donor_id">{% for d in donors %}<option value="{{ d.donor_id }}">{{ d.name }}</option>{% endfor %}</select></div>{% endif %}
+<div><label>Item</label><input name="name" required></div>
+<div><label>Category</label><select name="category_id">{% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select></div>
+<div><label>Quantity</label><input name="quantity" type="number" step="0.01" min="0.01" required></div>
+<div><label>Unit</label><select name="unit"><option>kg</option><option>litres</option><option>portions</option></select></div>
+<div><label>Prepared at</label><input name="prepared_at" type="datetime-local"></div>
+<div><label>Expires at</label><input name="expiry_at" type="datetime-local" required></div>
+<div><button class="btn primary block">Add listing</button></div></div></form></div>
+<form class="toolbar" method="get"><input name="q" placeholder="Search item or donor" value="{{ q }}">
+<select name="status"><option value="">All statuses</option>{% for s in ['AVAILABLE','RESERVED','DISTRIBUTED','EXPIRED'] %}<option {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}</select>
+<select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if cat|string==c.category_id|string }}>{{ c.name }}</option>{% endfor %}</select>
+<button class="btn">Filter</button></form>
+<div class="card"><div class="tablewrap"><table><tr><th>Item</th><th>Donor</th><th>Category</th><th>Available</th><th>Expires</th><th>Status</th></tr>
+{% for i in items %}<tr><td><b>{{ i.name }}</b></td><td>{{ i.donor }}</td><td>{{ i.category }}</td>
+<td>{{ i.quantity_available|round(1) }} / {{ i.quantity_total|round(1) }} {{ i.unit }}
+ <div class="bar" style="width:90px;margin-top:4px"><i style="width:{{ (100*i.quantity_available/i.quantity_total)|round }}%"></i></div></td>
+<td>{{ i.expiry_at.strftime('%d %b %H:%M') }}{% if i.status in ['AVAILABLE','RESERVED'] %}<div class="muted">{{ i.hours_left }} h left</div>{% endif %}</td><td>{{ badge(i.status) }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No items match.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · FoodLoop</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="auth"><div class="art"><div class="logo" style="padding:0">FoodLoop</div><h1>Surplus food, delivered before it expires.</h1>
+<p>Connecting restaurants and supermarkets with NGOs and shelters, matched by distance, quantity and urgency.</p>
+<ul><li>Smart expiry-aware matching</li><li>No double reservations</li><li>Live delivery tracking</li></ul></div>
+<div class="formside"><form class="box" method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<h1 style="margin-bottom:6px">Welcome back</h1><p class="muted" style="margin-bottom:22px">Sign in to your FoodLoop account</p>
+<div class="field"><label>Username</label><input name="username" required autofocus></div>
+<div class="field"><label>Password</label><input name="password" type="password" required></div>
+<button class="btn primary block">Sign in</button>
+<p class="muted" style="margin-top:18px;text-align:center">New partner? <a href="{{ url_for('register') }}">Create an account</a></p></form></div></div>
+<div class="toast-wrap">{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="toast {{ cat }}">{{ m }}</div>{% endfor %}</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from '_m.html' import badge, post %}
+{% block title %}Partners{% endblock %}{% block heading %}Partners{% endblock %}{% block sub %}Donors, recipients and volunteers{% endblock %}
+{% block content %}
+<div class="tabs">{% for t, l in [('donor','Donors'),('recipient','Recipients'),('volunteer','Volunteers')] %}<a class="{{ 'on' if tab==t }}" href="?tab={{ t }}">{{ l }}</a>{% endfor %}</div>
+<div class="card" style="margin-bottom:16px"><h2>Add {{ tab }}</h2><form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="{{ tab }}"><div class="fgrid">
+<div><label>Name</label><input name="name" required></div><div><label>Phone</label><input name="phone" required></div>
+{% if tab=='volunteer' %}<div><label>Vehicle</label><select name="vehicle"><option>bike</option><option>car</option><option>van</option></select></div><div><label>City</label><input name="city" value="Bengaluru"></div>
+{% else %}<div><label>Type</label><select name="ptype">{% for t in (['restaurant','supermarket','hotel','other'] if tab=='donor' else ['NGO','shelter','food_bank']) %}<option>{{ t }}</option>{% endfor %}</select></div>
+<div><label>Address</label><input name="address"></div><div><label>City</label><input name="city" value="Bengaluru"></div>
+<div><label>Latitude</label><input name="latitude" type="number" step="any" required></div><div><label>Longitude</label><input name="longitude" type="number" step="any" required></div>
+{% if tab=='recipient' %}<div><label>Capacity (kg)</label><input name="capacity_kg" type="number" step="any" min="1" value="100"></div>{% endif %}{% endif %}
+<div><button class="btn primary block">Add</button></div></div></form></div>
+<div class="card"><div class="tablewrap"><table>
+{% if tab=='donor' %}<tr><th>Name</th><th>Type</th><th>City</th><th>Phone</th><th>Location</th></tr>
+{% for d in donors %}<tr><td><b>{{ d.name }}</b></td><td>{{ d.type }}</td><td>{{ d.city }}</td><td>{{ d.phone }}</td><td class="muted">{{ d.latitude }}, {{ d.longitude }}</td></tr>{% endfor %}
+{% elif tab=='recipient' %}<tr><th>Name</th><th>Type</th><th>City</th><th>Phone</th><th>Capacity</th></tr>
+{% for d in recipients %}<tr><td><b>{{ d.name }}</b></td><td>{{ d.type }}</td><td>{{ d.city }}</td><td>{{ d.phone }}</td><td>{{ d.capacity_kg|round(0)|int }} kg</td></tr>{% endfor %}
+{% else %}<tr><th>Name</th><th>Vehicle</th><th>Done</th><th>Failed</th><th>kg moved</th><th>Status</th><th></th></tr>
+{% for v in volunteers %}<tr><td><b>{{ v.name }}</b></td><td>{{ v.vehicle }}</td><td>{{ v.deliveries_done }}</td><td>{{ v.deliveries_failed }}</td><td>{{ v.kg_moved|round(0)|int }}</td>
+<td>{{ badge('AVAILABLE' if v.available else 'RESERVED') }} {{ 'Free' if v.available else 'Busy / off' }}</td>
+<td class="right">{{ post(url_for('toggle_volunteer', vid=v.volunteer_id), 'Toggle availability') }}</td></tr>{% endfor %}{% endif %}
+</table></div></div>
+{% endblock %}

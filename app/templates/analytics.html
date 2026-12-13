@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% from '_m.html' import badge, post %}
+{% block title %}Analytics{% endblock %}{% block heading %}Analytics{% endblock %}{% block sub %}Impact, waste and performance{% endblock %}
+{% block content %}
+<div class="hero">
+  <div><div class="v">{{ impact.delivered_kg|int }} kg</div><div class="l">Delivered</div></div>
+  <div><div class="v">{{ impact.wasted_kg|int }} kg</div><div class="l">Wasted</div></div>
+  <div><div class="v">{{ impact.deliveries }}</div><div class="l">Deliveries completed</div></div>
+  <div><div class="v">{{ impact.recipients_served }}</div><div class="l">Recipients served</div></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>Monthly delivered vs wasted</h2><div class="legend"><span><b style="background:#1f8a5b"></b>Delivered</span><span><b style="background:#e0775a"></b>Wasted</span></div><div id="monthly"></div></div>
+  <div class="card"><h2>Waste rate by category</h2><div id="catwaste"></div></div>
+</div>
+<div class="grid g2 mt">
+  <div class="card"><h2>Donor leaderboard</h2><div class="tablewrap"><table><tr><th>#</th><th>Donor</th><th>Listings</th><th>Listed</th><th>Committed</th></tr>
+  {% for d in leaders %}<tr><td><b>{{ d.donor_rank }}</b></td><td>{{ d.name }}</td><td>{{ d.listings }}</td><td>{{ d.kg_listed|round(0)|int }} kg</td><td>{{ d.kg_committed|round(0)|int }} kg</td></tr>{% endfor %}</table></div></div>
+  <div class="card"><h2>Recipient fulfilment</h2><div class="tablewrap"><table><tr><th>Recipient</th><th>Requests</th><th>Fulfilled</th><th>Rate</th></tr>
+  {% for r in fulfil %}<tr><td>{{ r.name }}</td><td>{{ r.requests }}</td><td>{{ r.fulfilled|int }}</td><td>{{ r.fulfilment_pct if r.fulfilment_pct is not none else '–' }}%</td></tr>{% endfor %}</table></div></div>
+</div>
+<div class="card mt"><h2>Volunteer performance</h2><div class="tablewrap"><table><tr><th>Volunteer</th><th>Vehicle</th><th>Delivered</th><th>Failed</th><th>kg moved</th><th>Avg minutes</th></tr>
+{% for v in vstats %}<tr><td>{{ v.name }}</td><td>{{ v.vehicle }}</td><td>{{ v.deliveries_done }}</td><td>{{ v.deliveries_failed }}</td><td>{{ v.kg_moved|round(0)|int }}</td><td>{{ v.avg_minutes if v.avg_minutes is not none else '–' }}</td></tr>{% endfor %}</table></div></div>
+{% if me.role=='admin' %}<div class="card mt"><h2>Maintenance (also run automatically by scheduled events)</h2><div class="row">
+{{ post(url_for('maintenance', task='expire'), 'Expire stale stock now', 'danger') }}
+{{ post(url_for('maintenance', task='holds'), 'Release lapsed holds') }}
+{{ post(url_for('maintenance', task='alerts'), 'Send expiry alerts') }}</div></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+groupedBars('#monthly', {{ monthly|tojson }});
+hbars('#catwaste', {{ catwaste|tojson }}, 'category', 'waste_pct', '%');
+</script>{% endblock %}
